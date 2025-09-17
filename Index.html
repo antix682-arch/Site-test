@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Deviner ton âge 🎯</title>
+  <style>
+    :root{--bg:#f6fbff;--card:#ffffff;--accent:#3867d6;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, sans-serif;
+      background:linear-gradient(180deg,#e9f0ff 0%,var(--bg) 100%);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:100%;
+      max-width:520px;
+      background:var(--card);
+      border-radius:14px;
+      padding:24px;
+      box-shadow:0 8px 30px rgba(25,40,90,0.08);
+    }
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .row{display:flex;gap:12px;margin-bottom:12px}
+    label{font-size:13px;color:#374151}
+    input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #e6e9ef;
+      border-radius:8px;
+      font-size:16px;
+      outline:none;
+    }
+    .actions{display:flex;gap:8px;margin-top:8px}
+    button{
+      appearance:none;
+      border:0;
+      background:var(--accent);
+      color:white;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.secondary{background:#e6eefc;color:var(--accent);font-weight:600}
+    .result{
+      margin-top:16px;
+      padding:12px;
+      border-radius:10px;
+      background:linear-gradient(90deg,#f8fafc,#ffffff);
+      border:1px dashed #e6eefc;
+      font-weight:700;
+      color:#0f172a;
+    }
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+    footer{font-size:12px;color:var(--muted);margin-top:14px}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Deviner l'âge de ton amie 🎩✨</h1>
+    <p class="lead">Demande-lui les restes quand son âge est divisé par 3, 5 et 7, et entre-les ici.</p>
+
+    <div class="row">
+      <div style="flex:1">
+        <label for="r3">Reste modulo 3</label>
+        <input id="r3" type="number" min="0" max="2" value="0" />
+      </div>
+      <div style="flex:1">
+        <label for="r5">Reste modulo 5</label>
+        <input id="r5" type="number" min="0" max="4" value="0" />
+      </div>
+      <div style="flex:1">
+        <label for="r7">Reste modulo 7</label>
+        <input id="r7" type="number" min="0" max="6" value="0" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="guessBtn">Deviner l'âge</button>
+      <button class="secondary" id="clearBtn">Réinitialiser</button>
+    </div>
+
+    <div id="output" class="result" style="display:none"></div>
+
+    <p class="hint">
+      Astuce : si l'âge est >104 le résultat ne sera pas garanti. Pour des âges humains normaux (0–104) ça marche.
+    </p>
+    <footer>Code simple — amuse-toi !</footer>
+  </main>
+
+  <script>
+    // Fonction simple: recherche par brute-force (0..104)
+    function findAge(r3, r5, r7) {
+      r3 = ((r3 % 3) + 3) % 3;
+      r5 = ((r5 % 5) + 5) % 5;
+      r7 = ((r7 % 7) + 7) % 7;
+      for (let x = 0; x <= 104; x++) {
+        if (x % 3 === r3 && x % 5 === r5 && x % 7 === r7) return x;
+      }
+      return null;
+    }
+
+    const r3El = document.getElementById('r3');
+    const r5El = document.getElementById('r5');
+    const r7El = document.getElementById('r7');
+    const out = document.getElementById('output');
+    const guessBtn = document.getElementById('guessBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    guessBtn.addEventListener('click', () => {
+      const r3 = parseInt(r3El.value, 10);
+      const r5 = parseInt(r5El.value, 10);
+      const r7 = parseInt(r7El.value, 10);
+
+      // Validation légère
+      if (Number.isNaN(r3) || Number.isNaN(r5) || Number.isNaN(r7)) {
+        out.style.display = 'block';
+        out.textContent = "Remplis tous les champs avec des nombres valides.";
+        return;
+      }
+      if (r3 < 0 || r3 > 2 || r5 < 0 || r5 > 4 || r7 < 0 || r7 > 6) {
+        out.style.display = 'block';
+        out.textContent = "Assure-toi que les restes sont dans les bonnes plages (0..2, 0..4, 0..6).";
+        return;
+      }
+
+      const age = findAge(r3, r5, r7);
+      out.style.display = 'block';
+      if (age === null) {
+        out.textContent = "Je n'ai pas pu deviner l'âge (peut-être hors de 0–104).";
+      } else {
+        out.textContent = "J'ai deviné : " + age + " ans 🎉";
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      r3El.value = 0; r5El.value = 0; r7El.value = 0;
+      out.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
